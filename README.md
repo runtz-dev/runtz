@@ -49,6 +49,12 @@ This repository contains the Next.js web platform and the Go backend engine.
 The scanner CLI and integrations live in separate repositories so they can be
 released independently.
 
+The Google Cloud, AWS and Azure setup dialogs share a vertical step list on
+desktop and a compact current-step summary on mobile, for both site and CLI
+scans. Site setup presents console and cloud CLI instructions in paired cards
+that stack on smaller screens. Commands are visible immediately, with a copy
+button and scrolling for long snippets and the AWS read-only policy.
+
 ## Scan directly from VS Code
 
 The [Runtz Security extension](https://github.com/runtz-dev/runtz-vscode-extension)

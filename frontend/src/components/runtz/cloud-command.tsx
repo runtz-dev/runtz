@@ -1,39 +1,33 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, ChevronDownIcon, CopyIcon, TerminalIcon } from "lucide-react"
+import { CheckIcon, CopyIcon, TerminalIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-export function CloudCommand({ value, label = "Show commands" }: { value: string; label?: string }) {
-  const [expanded, setExpanded] = React.useState(false)
-  const [copied, setCopied] = React.useState(false)
-  const [failed, setFailed] = React.useState(false)
-  const id = React.useId()
+export function CloudCommand({ value, label = "Setup commands" }: { value: string; label?: string }) {
+  const [feedback, setFeedback] = React.useState<{ value: string; copied: boolean } | null>(null)
+  const copied = feedback?.value === value && feedback.copied
+  const failed = feedback?.value === value && !feedback.copied
 
   React.useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(false), 2500)
+    if (!feedback?.copied) return
+    const timer = setTimeout(() => setFeedback(null), 2500)
     return () => clearTimeout(timer)
-  }, [copied])
+  }, [feedback])
 
   async function copy() {
-    setExpanded(true)
     try {
       await navigator.clipboard.writeText(value)
-      setCopied(true); setFailed(false)
-    } catch { setFailed(true) }
+      setFeedback({ value, copied: true })
+    } catch { setFeedback({ value, copied: false }) }
   }
 
-  return <div className="min-w-0 rounded-lg border bg-background">
-    <div className="flex min-w-0 items-center gap-2 p-2">
-      <Button variant="ghost" className="h-auto min-w-0 flex-1 justify-start whitespace-normal text-left" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>
-        <TerminalIcon className="shrink-0" /><span>{label}</span><ChevronDownIcon className={`ml-auto shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
-      </Button>
-      <Button variant="outline" size="sm" onClick={() => void copy()} aria-label="Copy and show commands">{copied ? <CheckIcon /> : <CopyIcon />}{copied ? "Copied" : "Copy"}</Button>
+  return <div className="min-w-0 overflow-hidden rounded-lg border bg-background">
+    <div className="flex min-w-0 items-center gap-3 border-b bg-muted/20 px-3 py-2">
+      <p className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium"><TerminalIcon className="size-3.5 shrink-0 text-muted-foreground" /><span>{label}</span></p>
+      <Button type="button" variant="outline" size="sm" onClick={() => void copy()} aria-label={`Copy ${label.toLowerCase()}`}>{copied ? <CheckIcon data-icon="inline-start" /> : <CopyIcon data-icon="inline-start" />}{copied ? "Copied" : "Copy"}</Button>
     </div>
-    <div id={id} hidden={!expanded} className="min-w-0 border-t p-3">
-      <pre className="whitespace-pre-wrap break-all text-xs leading-relaxed"><code>{value}</code></pre>
-      <span role="status" className="text-xs text-muted-foreground">{failed ? "Select and copy the commands manually." : copied ? "Commands copied to clipboard." : ""}</span>
-    </div>
+    <pre tabIndex={0} aria-label={label} className="max-h-72 min-w-0 overflow-auto p-4 font-mono text-xs leading-6 whitespace-pre-wrap [overflow-wrap:anywhere] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"><code>{value}</code></pre>
+    <p role="status" className={failed ? "border-t px-4 py-2 text-xs text-destructive" : "sr-only"}>{failed ? "Copy failed. Select and copy the commands manually." : copied ? "Commands copied to clipboard." : ""}</p>
   </div>
 }

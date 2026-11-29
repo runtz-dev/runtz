@@ -14,7 +14,7 @@ Use **Cloud → Add cloud → Google Cloud**. The same dialog guides you through
    the optional command to enable APIs for all supported resource types.
 3. Create a dedicated service account and start with `roles/iam.securityReviewer`
    on the target project. Each check reports additional missing read permissions.
-4. Create a JSON key through the Console or the expandable gcloud CLI option,
+4. Create a JSON key through the Console or the visible gcloud CLI commands,
    upload it and verify access to the target project.
 5. Name the connection and start its first scan.
 

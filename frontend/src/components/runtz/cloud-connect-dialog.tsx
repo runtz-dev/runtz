@@ -1,12 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CheckCircle2Icon, CloudIcon, ExternalLinkIcon, FileJsonIcon, LoaderCircleIcon, MonitorIcon, TerminalIcon, LockKeyholeIcon, UploadIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, CheckCircle2Icon, CloudIcon, ExternalLinkIcon, FileJsonIcon, LoaderCircleIcon, LockKeyholeIcon, UploadIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { CloudCommand } from "@/components/runtz/cloud-command"
+import { CloudSetupLayout } from "@/components/runtz/cloud-setup-layout"
+import { CloudSetupMethods } from "@/components/runtz/cloud-setup-methods"
 import { CloudSetupGuideLink } from "@/components/runtz/cloud-setup-guide-link"
 import { CloudMethodDialog } from "@/components/runtz/cloud-method-dialog"
 import { CloudCLIDialog } from "@/components/runtz/cloud-cli-dialog"
@@ -26,17 +28,10 @@ function ConsoleLink({ href, children }: { href: string; children: React.ReactNo
   return <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline">{children}<ExternalLinkIcon className="size-3.5 shrink-0" /></a>
 }
 function SetupMethods({ consoleSteps, command }: { consoleSteps: React.ReactNode; command: string }) {
-  return <div className="grid min-w-0 gap-4 md:grid-cols-2">
-    <section className="min-w-0 space-y-4 rounded-xl border p-4">
-      <h4 className="flex items-center gap-2 font-medium"><MonitorIcon className="size-4 text-muted-foreground" />Via Google Cloud Console</h4>
-      {consoleSteps}
-    </section>
-    <section className="min-w-0 space-y-4 rounded-xl border bg-muted/20 p-4">
-      <h4 className="flex items-center gap-2 font-medium"><TerminalIcon className="size-4 text-muted-foreground" />Via gcloud CLI</h4>
+  return <CloudSetupMethods consoleName="Google Cloud Console" cliName="gcloud CLI" consoleContent={consoleSteps} cliContent={<>
       <p className="text-sm leading-relaxed text-muted-foreground">Prefer the terminal? Run these commands in Cloud Shell or an authenticated gcloud session using your project administrator account.</p>
       <CloudCommand value={command} />
-    </section>
-  </div>
+    </>} />
 }
 function SetupDocs() {
   return <p className="text-xs leading-relaxed text-muted-foreground">See the <CloudSetupGuideLink target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline">Runtz Google Cloud setup guide<ExternalLinkIcon className="size-3.5 shrink-0" /></CloudSetupGuideLink> for required APIs and the full list of read permissions.</p>
@@ -100,21 +95,13 @@ export function CloudConnectDialog({ onClose, onCreated, onConnected }: { onClos
  if (provider === "azure" && method === "site") return <AzureConnectDialog onClose={onClose} onBack={() => setMethod(null)} onCreated={onCreated} onConnected={onConnected} />
  if (provider === "aws" && method === "site") return <AWSConnectDialog onClose={onClose} onBack={() => setMethod(null)} onCreated={onCreated} onConnected={onConnected} />
   return <Dialog open onOpenChange={open => { if (!open && !busy) onClose() }}>
-    <DialogContent showCloseButton={!busy} className="max-h-[90dvh] min-w-0 grid-cols-[minmax(0,1fr)] gap-0 overflow-x-hidden overflow-y-auto p-0 sm:max-w-4xl">
-      <DialogHeader className="border-b px-6 py-5 pr-12 sm:px-8">
+    <DialogContent showCloseButton={!busy} className="flex max-h-[90dvh] min-w-0 flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(72rem,calc(100%-2rem))]">
+      <DialogHeader className="shrink-0 border-b px-6 py-5 pr-12 sm:px-8">
         <div className="mb-3 flex items-center gap-2 text-xs font-medium text-muted-foreground"><CloudIcon className="size-4" /> CLOUD INTEGRATIONS {step > 0 && <><span className="text-border">/</span><GCPIcon className="size-4" /><span>Google Cloud</span></>}</div>
         <DialogTitle className="text-xl">{step === 6 ? "Your cloud is connected" : step === 0 ? "Connect your cloud" : "Connect Google Cloud"}</DialogTitle>
         <DialogDescription>{step === 0 ? "Connect your cloud in a few simple steps. Follow the guided setup and let Runtz start your first scan." : "Read-only GCP configuration checks with findings grouped by severity."}</DialogDescription>
       </DialogHeader>
-      {step > 0 && step < 6 && <div className="border-b bg-muted/30 px-6 py-4 sm:px-8">
-        <ol aria-label="Connection progress" className="flex justify-between gap-2">
-          {steps.map((label, index) => <li key={label} aria-current={step === index + 1 ? "step" : undefined} className={`flex flex-1 flex-col items-center gap-1.5 text-center text-[11px] sm:flex-row sm:text-xs ${step >= index + 1 ? "text-foreground" : "text-muted-foreground"}`}>
-            <span className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] ${step > index + 1 ? "bg-primary/15 text-primary" : step === index + 1 ? "bg-primary text-primary-foreground" : "border bg-background"}`}>{step > index + 1 ? <CheckIcon className="size-3.5" /> : index + 1}</span><span className="hidden sm:inline">{label}</span><span className="sr-only sm:hidden">{label}</span>
-          </li>)}
-        </ol>
-        <p className="mt-2 text-xs text-muted-foreground sm:hidden">Step {step} of 5 · {steps[step - 1]}</p>
-      </div>}
-      <div className="min-w-0 space-y-5 px-6 py-6 sm:px-8">
+      <CloudSetupLayout steps={steps} currentStep={step - 1} onStepChange={index => go(index + 1)} disabled={busy} showSteps={step > 0 && step < 6}>
         {step === 0 && <>
           <button onClick={() => setProvider("gcp")} className="group flex w-full items-center gap-4 rounded-xl border bg-card p-5 text-left transition-colors hover:border-primary/60 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary">
             <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border bg-background"><GCPIcon colored className="size-8" /></div>
@@ -136,7 +123,7 @@ export function CloudConnectDialog({ onClose, onCreated, onConnected }: { onClos
           <h3 ref={headingRef} tabIndex={-1} className="text-base font-medium outline-none">Scan the resources you already use</h3>
           <p className="text-sm leading-relaxed text-muted-foreground">Runtz scans the resources available through your enabled APIs and read permissions. You can continue with partial coverage; you do not need to enable every API to connect your project.</p>
           <div className="rounded-lg border bg-muted/30 p-4 text-sm leading-relaxed text-muted-foreground">Checks that need an unavailable API or additional permission appear as skipped. For coverage across all supported resource types, optionally enable the APIs below and grant the read permissions listed in our guide.</div>
-          <CloudCommand label="Show optional API setup command" value={`gcloud services enable cloudresourcemanager.googleapis.com compute.googleapis.com sqladmin.googleapis.com dns.googleapis.com container.googleapis.com storage.googleapis.com cloudkms.googleapis.com bigquery.googleapis.com logging.googleapis.com monitoring.googleapis.com --project=${projectId}`} />
+          <CloudCommand label="Optional API setup" value={`gcloud services enable cloudresourcemanager.googleapis.com compute.googleapis.com sqladmin.googleapis.com dns.googleapis.com container.googleapis.com storage.googleapis.com cloudkms.googleapis.com bigquery.googleapis.com logging.googleapis.com monitoring.googleapis.com --project=${projectId}`} />
           <SetupDocs />
         </>}
         {step === 3 && <>
@@ -146,7 +133,9 @@ export function CloudConnectDialog({ onClose, onCreated, onConnected }: { onClos
             <li>Open <ConsoleLink href={`https://console.cloud.google.com/iam-admin/serviceaccounts?project=${project}`}>IAM &amp; Admin → Service Accounts</ConsoleLink> and select <strong>Create service account</strong>.</li>
             <li>Name it <code className="text-xs">runtz-security</code> and select <strong>Create and continue</strong>.</li>
             <li>Grant <strong>Security Reviewer</strong> on the target project, then select <strong>Continue → Done</strong>.</li>
-          </ol>} command={`gcloud iam service-accounts create runtz-security --project=${projectId} --display-name="Runtz Security"\n\ngcloud projects add-iam-policy-binding ${projectId} --member="serviceAccount:${email}" --role="roles/iam.securityReviewer"`} />
+          </ol>} command={`gcloud iam service-accounts create runtz-security --project=${projectId} --display-name="Runtz Security"
+
+gcloud projects add-iam-policy-binding ${projectId} --member="serviceAccount:${email}" --role="roles/iam.securityReviewer"`} />
           <p className="text-xs leading-relaxed text-muted-foreground">Start with Security Reviewer. Checks report any additional read permissions they need. Runtz does not require Owner or Editor access.</p>
           <SetupDocs />
         </>}
@@ -178,8 +167,8 @@ export function CloudConnectDialog({ onClose, onCreated, onConnected }: { onClos
           <p className="max-w-md text-xs leading-relaxed text-muted-foreground">Checks report evidence, remediation and coverage. Add more projects from Google Cloud, or use + Cloud in the sidebar.</p>
         </div>}
         {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
-      </div>
-      {step > 0 && <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/20 px-6 py-4 sm:px-8">
+      </CloudSetupLayout>
+      {step > 0 && <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t bg-muted/20 px-6 py-4 sm:px-8">
         {step === 6 ? <Button variant="ghost" disabled={busy} onClick={onClose}>Close</Button> : <Button variant="ghost" disabled={busy} onClick={() => step === 1 ? (setMethod(null), go(0)) : go(step - 1)}><ArrowLeftIcon />Back</Button>}
         {step > 0 && step < 4 && <Button disabled={step === 1 && (!workspaceId || !projectPattern.test(projectId))} onClick={() => go(step + 1)}>Continue<ArrowRightIcon /></Button>}
         {step === 4 && <Button disabled={!credentials || busy} onClick={() => void validate()}>{busy ? <LoaderCircleIcon className="animate-spin" /> : <LockKeyholeIcon />}{busy ? "Verifying access…" : "Verify & continue"}</Button>}

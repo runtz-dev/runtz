@@ -3,17 +3,17 @@
 import * as React from "react"
 import { gcpSetupDocumentation } from "@/lib/cloud"
 
-export function CloudSetupGuideLink(props: Omit<React.ComponentProps<"a">, "href">) {
-  const [href, setHref] = React.useState(gcpSetupDocumentation)
+export function CloudSetupGuideLink({ href: documentation = gcpSetupDocumentation, ...props }: React.ComponentProps<"a">) {
+  const [href, setHref] = React.useState(documentation)
 
   React.useEffect(() => {
     // Hosted dev has its own docs deployment. Self-hosted installs use the public guide.
-    if (window.location.hostname === "runtz-dev.runtz.dev") {
-      const url = new URL(gcpSetupDocumentation)
+    const url = new URL(documentation)
+    if (window.location.hostname === "runtz-dev.runtz.dev" && url.hostname === "runtz.dev") {
       url.hostname = window.location.hostname
-      setHref(url.href)
     }
-  }, [])
+    setHref(url.href)
+  }, [documentation])
 
   return <a {...props} href={href} />
 }

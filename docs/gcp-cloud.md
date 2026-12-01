@@ -111,3 +111,20 @@ The guide lives under `/docs/scans/google-cloud` to avoid the hosted `/cloud`
 routing collision. Existing `/docs/cloud/google-cloud` links redirect there.
 Hosted dev links to its own documentation deployment; self-hosted installs use
 the public Runtz guide.
+
+## Scan with Runtz CLI
+
+Choose **Scan with Runtz CLI** to see a two-step tutorial with no form fields.
+Prepare read-only access, then run:
+
+```sh
+runtz gcp config
+runtz gcp
+```
+
+The CLI guides you through the project ID and service account JSON file path.
+If authentication is missing, it asks you to run `runtz login`, which shows the
+API token link. Use a token for your destination workspace, then rerun config.
+**Install CLI** expands installation commands for Linux, macOS and Windows in
+the tutorial. The tutorial does not check connection or scan status; follow the
+result link printed in the terminal to view findings.

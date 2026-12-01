@@ -19,3 +19,20 @@ Engine routes:
 - `POST /api/v1/cloud/aws/connections`: same fields plus name.
 
 Role credentials contain optional authMethod=`role`, roleArn, generated externalId and selected regions. Key credentials contain authMethod=`access_key`, accessKeyId, secretAccessKey and selected regions; do not mix the two shapes. PATCH on the shared credentials route replaces keys and preserves authentication, account and regions. Internal project_id stores the AWS account scope for compatibility with existing indexes; accountId is explicit in the API. Shared routes serve scans, findings, coverage and deletion. Integration tests run the AWS/GCP/Azure lifecycle against disposable MongoDB and a fake Security service, including owner permissions, tenant-header isolation, partial coverage, scope mismatches, duplicate connections and deletion during onboarding.
+
+## Scan with Runtz CLI
+
+Choose **Scan with Runtz CLI** to see a two-step tutorial with no form fields.
+Prepare read-only access, then run:
+
+```sh
+runtz aws config
+runtz aws
+```
+
+The CLI guides you through the 12-digit account ID, access key ID, secret access key and regions.
+If authentication is missing, it asks you to run `runtz login`, which shows the
+API token link. Use a token for your destination workspace, then rerun config.
+**Install CLI** expands installation commands for Linux, macOS and Windows in
+the tutorial. The tutorial does not check connection or scan status; follow the
+result link printed in the terminal to view findings.

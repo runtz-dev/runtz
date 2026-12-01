@@ -91,7 +91,7 @@ export function CloudConnectDialog({ onClose, onCreated, onConnected }: { onClos
   }
 
   if (provider && !method) return <CloudMethodDialog provider={provider} onClose={onClose} onBack={() => setProvider(null)} onSelect={value => { setMethod(value); if (value === "site" && provider === "gcp") go(1) }} />
- if (provider && method === "cli") return <CloudCLIDialog provider={provider} onClose={onClose} onBack={() => setMethod(null)} onCreated={onCreated} onConnected={onConnected} />
+ if (provider && method === "cli") return <CloudCLIDialog provider={provider} onClose={onClose} onBack={() => setMethod(null)} />
  if (provider === "azure" && method === "site") return <AzureConnectDialog onClose={onClose} onBack={() => setMethod(null)} onCreated={onCreated} onConnected={onConnected} />
  if (provider === "aws" && method === "site") return <AWSConnectDialog onClose={onClose} onBack={() => setMethod(null)} onCreated={onCreated} onConnected={onConnected} />
   return <Dialog open onOpenChange={open => { if (!open && !busy) onClose() }}>

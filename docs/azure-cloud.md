@@ -71,3 +71,20 @@ management, partial coverage, results filtering, preservation after failed scans
 secret rotation, duplicate connections and deletion during connection creation.
 Azure tests also reject results from another subscription and identity changes
 during rotation. Set RUNTZ_TEST_MONGO_URI to run these tests. They do not call Azure.
+
+## Scan with Runtz CLI
+
+Choose **Scan with Runtz CLI** to see a two-step tutorial with no form fields.
+Prepare read-only access, then run:
+
+```sh
+runtz azure config
+runtz azure
+```
+
+The CLI guides you through the subscription ID, tenant ID, client ID and client secret value.
+If authentication is missing, it asks you to run `runtz login`, which shows the
+API token link. Use a token for your destination workspace, then rerun config.
+**Install CLI** expands installation commands for Linux, macOS and Windows in
+the tutorial. The tutorial does not check connection or scan status; follow the
+result link printed in the terminal to view findings.

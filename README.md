@@ -39,9 +39,21 @@ results to a web dashboard that centralizes findings across the software and
 infrastructure lifecycle. Use the hosted service or deploy the complete stack
 on your own infrastructure with Docker Compose or Helm.
 
+Cloud security supports [Google Cloud projects](docs/gcp-cloud.md) and
+[Microsoft Azure subscriptions](docs/azure-cloud.md), with custom read-only
+configuration checks, evidence, remediation and explicit scan coverage.
+Credentials are encrypted by the companion Security service with an
+operator-managed key stored separately from MongoDB. AWS connects through an [IAM role and External ID](docs/aws-cloud.md), with 18 configuration checks across selected regions.
+
 This repository contains the Next.js web platform and the Go backend engine.
 The scanner CLI and integrations live in separate repositories so they can be
 released independently.
+
+The Google Cloud, AWS and Azure setup dialogs share a vertical step list on
+desktop and a compact current-step summary on mobile, for both site and CLI
+scans. Site setup presents console and cloud CLI instructions in paired cards
+that stack on smaller screens. Commands are visible immediately, with a copy
+button and scrolling for long snippets and the AWS read-only policy.
 
 ## Scan directly from VS Code
 
@@ -197,6 +209,9 @@ self-updater and pipeline examples.
 - CVE fix-availability filters across dashboards and package vulnerability
   results.
 - Workspaces, users, profiles, usage tracking and paid-plan billing.
+- Settings uses text-only tabs and section headings, searchable workspace and
+  user lists, and creation dialogs. Self-hosted profile details and password
+  fields share one card with independent save actions.
 - The app header shows the current account plan next to the deployment mode.
 - In **Settings → Workspaces**, select a workspace to show its member list below.
   The selected row is highlighted. The first workspace opens by default; newly created workspaces are
@@ -328,3 +343,16 @@ covers last-workspace deletion, data removal, repeat sign-in, Free creation and
 limits, name collisions, account isolation, and self-hosted permissions. Sharing
 coverage includes owner-only management, plan and seat limits, duplicate additions,
 member visibility, removal after downgrade, and revocation of member API keys.
+
+### CLI cloud scans
+
+`POST /api/v1/ingest/cloud` accepts completed GCP, AWS and Azure check results
+from Runtz CLI using the normal workspace-scoped `ingest:write` API token.
+The CLI calls the public Security API over HTTPS with cloud authorization;
+private check implementations remain in Security. The CLI then uploads evaluated
+results to the engine. The public scan API does not persist cloud credentials. The engine stores results in
+the scan usage ledger and publishes the latest snapshot under Cloud, with
+`source: "cli"`. Upload retries have deterministic scan IDs. CLI connections
+are updated from the terminal/CI rather than by the Security scheduler; the
+site does not offer credential replacement or remote execution for them.
+Disconnect a site-managed scope before switching it to CLI mode.

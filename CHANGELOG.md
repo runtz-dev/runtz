@@ -9,6 +9,27 @@ Until `1.0.0` ships, public builds are tagged as release candidates
 
 ## [Unreleased]
 
+## [1.0.0-rc31] - 2026-12-01
+
+### Added
+
+- Cloud configuration scanning for Google Cloud projects, AWS accounts and
+  Microsoft Azure subscriptions through the companion Runtz Security service.
+- Workspace-scoped cloud onboarding, asynchronous and scheduled scans,
+  findings, check coverage, credential replacement and disconnection.
+- Cloud result ingestion from the independently released Runtz CLI, with
+  guided two-step CLI setup for all three cloud providers.
+
+### Changed
+
+- Cloud connections keep encrypted credentials in Runtz Security; the engine
+  stores scoped references and scan summaries. Failed scans preserve the last
+  published results, and incomplete coverage remains visible.
+- Refined Settings navigation and unified cloud setup, provider icons and
+  finding details, with links to the matching hosted setup guides.
+- Hosted environments connect to their namespace-local Runtz Security service
+  using the existing runtime Secret.
+
 ## [1.0.0-rc30] - 2026-10-30
 
 ### Added
@@ -477,7 +498,8 @@ First public release candidate.
 - The engine refuses to start with empty or placeholder `JWT_SECRET` /
   `RUNTZ_INGEST_TOKEN` values.
 
-[Unreleased]: https://github.com/runtz-dev/runtz/compare/v1.0.0-rc12...HEAD
+[Unreleased]: https://github.com/runtz-dev/runtz/compare/v1.0.0-rc31...HEAD
+[1.0.0-rc31]: https://github.com/runtz-dev/runtz/releases/tag/v1.0.0-rc31
 [1.0.0-rc12]: https://github.com/runtz-dev/runtz/releases/tag/v1.0.0-rc12
 [1.0.0-rc11]: https://github.com/runtz-dev/runtz/releases/tag/v1.0.0-rc11
 [1.0.0-rc10]: https://github.com/runtz-dev/runtz/releases/tag/v1.0.0-rc10

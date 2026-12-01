@@ -4,8 +4,8 @@ description: >-
   runtz is a source-available DevSecOps platform: SCA, SAST, host, container
   and Kubernetes scanning with a web dashboard, ingestion API and CLI.
 type: application
-version: 1.0.0-rc30
-appVersion: "1.0.0-rc30"
+version: 1.0.0-rc31
+appVersion: "1.0.0-rc31"
 kubeVersion: ">=1.25.0-0"
 home: https://runtz.dev
 icon: https://runtz.dev/brand/runtz-logo-light.svg
